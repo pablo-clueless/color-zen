@@ -1,18 +1,15 @@
-import { RiAddLine, RiExportLine, RiHeartAddLine } from "@remixicon/react"
+import {
+	RiAddLine,
+	RiFileCopyLine,
+	RiHeartAddLine,
+	RiLinksLine,
+} from "@remixicon/react"
 import { toast } from "sonner"
 import React from "react"
 
 import { useGlobalStore, useUserStore } from "@/store/z-store"
 import { PaletteProps } from "@/types"
 import { generateUid } from "@/lib"
-import { Share } from "./share"
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogTitle,
-	DialogTrigger,
-} from "@/components/ui/dialog"
 
 interface Props {
 	increment: () => void
@@ -38,6 +35,18 @@ export const PaletteToolbar = ({ increment, palette }: Props) => {
 		toast.success("Palette saved successfully!")
 	}
 
+	const copyCss = (value: string[]) => {
+		const css = `.palette:\n{ ${value.map((color, index) => `--color-${index + 1}: ${color};`).join("\n")}\n}`
+		navigator.clipboard.writeText(css)
+		toast.success("Copied to clipboard")
+	}
+
+	const getUrl = (value: string) => {
+		const url = `${window.location.origin}/palettes/${value}`
+		navigator.clipboard.writeText(url)
+		toast.success("Copied to clipboard")
+	}
+
 	React.useEffect(() => {
 		setUid(generateUid())
 	}, [palette])
@@ -50,20 +59,12 @@ export const PaletteToolbar = ({ increment, palette }: Props) => {
 			<button onClick={handleAddPalette}>
 				<RiHeartAddLine />
 			</button>
-			<Dialog>
-				<DialogTrigger asChild>
-					<button>
-						<RiExportLine />
-					</button>
-				</DialogTrigger>
-				<DialogContent className="aspect-square w-[400px]">
-					<DialogTitle>Export Palette</DialogTitle>
-					<DialogDescription hidden aria-hidden>
-						Export your palette to a file.
-					</DialogDescription>
-					<Share id={uid} />
-				</DialogContent>
-			</Dialog>
+			<button onClick={() => copyCss(palette)}>
+				<RiFileCopyLine />
+			</button>
+			<button onClick={() => getUrl(uid)}>
+				<RiLinksLine />
+			</button>
 		</div>
 	)
 }
